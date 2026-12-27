@@ -6,7 +6,7 @@ Right-click the tray icon:
 
 | Menu item | What it does |
 |---|---|
-| **Detect** | Scans for up to 5 seconds, then shows the picture with every QR code outlined and numbered next to its content |
+| **Detect** | Scans for up to 2 seconds, then shows the picture with every QR code outlined and numbered next to its content |
 | **Webcam** | Picks the webcam to use. **Refresh** looks for newly connected ones |
 | **Quit** | Closes the app |
 

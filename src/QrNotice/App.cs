@@ -9,7 +9,7 @@ namespace QrNotice;
 
 internal sealed class App(Func<CaptureDeviceDescriptor[]> findCameras) : Application
 {
-    private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(2);
 
     private readonly NativeMenu _cameraMenu = new();
     private CaptureDeviceDescriptor? _camera;

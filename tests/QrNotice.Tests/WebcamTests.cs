@@ -15,7 +15,7 @@ public class WebcamTests
         var both = TestImage.Jpeg("a", "b");
         var camera = new FakeCamera("cam", [1, 2, 3], TestImage.Jpeg(), TestImage.Jpeg("a"), both);
 
-        var scan = await Webcam.ScanAsync(camera, Timeout, Ct);
+        var scan = await Webcam.ScanAsync(camera, Timeout * 5, Ct);
 
         Assert.Equal(both, scan.Image);
         Assert.Equal(["a", "b"], scan.Codes.Select(c => c.Text).Order());
@@ -27,7 +27,7 @@ public class WebcamTests
     {
         var clock = Stopwatch.StartNew();
         await Webcam.ScanAsync(new FakeCamera("cam", TestImage.Jpeg("a")), TimeSpan.FromSeconds(10), Ct);
-        Assert.InRange(clock.Elapsed.TotalSeconds, 1.5, 8);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0.8, 8);
     }
 
     [Fact]

@@ -10,7 +10,7 @@ internal static class Webcam
 
     /// <summary>
     /// Scans until <paramref name="timeout"/> and returns the frame with the most QR codes.
-    /// After the first hit it only keeps looking for a fifth of that time.
+    /// After the first hit it only keeps looking for a tenth of that time.
     /// </summary>
     public static async Task<Scan> ScanAsync(CaptureDeviceDescriptor camera, TimeSpan timeout, CancellationToken ct)
     {
@@ -19,8 +19,8 @@ internal static class Webcam
 
         await using (var device = await camera.OpenAsync(BestFormat(camera), OnFrame, ct))
         {
-            await device.StartAsync(ct);
             done.CancelAfter(timeout);
+            await device.StartAsync(ct);
             await Task.Delay(Timeout.Infinite, done.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             await device.StopAsync(CancellationToken.None);
         }
@@ -31,7 +31,7 @@ internal static class Webcam
         void OnFrame(PixelBufferScope frame)
         {
             if (QrReader.Read(frame.Buffer.ReferImage()) is not { } codes || codes.Length < best?.Codes.Length) return;
-            if (codes.Length > 0 && best is not { Codes.Length: > 0 }) done.CancelAfter(timeout / 5);
+            if (codes.Length > 0 && best is not { Codes.Length: > 0 }) done.CancelAfter(timeout / 10);
             best = new(frame.Buffer.CopyImage(), codes);
         }
     }
