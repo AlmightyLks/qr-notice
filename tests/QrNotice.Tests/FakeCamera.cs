@@ -11,6 +11,7 @@ internal sealed class FakeCamera(string name, params byte[][] frames)
     public static VideoCharacteristics Format(PixelFormats format, int width, int height, int fps = 30) =>
         new(format, width, height, new Fraction(fps, 1));
 
+    public bool IsBusy { get; init; }
     public int Opened { get; private set; }
     public bool Released { get; private set; }
 
@@ -22,6 +23,7 @@ internal sealed class FakeCamera(string name, params byte[][] frames)
     {
         Opened++;
         await Task.Yield();
+        if (IsBusy) throw new ArgumentException("Couldn't set video format");
         return new Device(this, frames, processor);
     }
 

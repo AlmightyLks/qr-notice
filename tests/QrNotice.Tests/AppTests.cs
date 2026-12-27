@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using FlashCap;
 using QrNotice.Tests;
+using SkiaSharp;
 
 [assembly: AvaloniaTestApplication(typeof(AppTests))]
 
@@ -18,8 +19,9 @@ public class AppTests
 {
     private const string Link = "https://one.example/path";
     private static CaptureDeviceDescriptor[] _cameras = [];
+    private static List<SKBitmap> _windowImages = [];
 
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure(() => new App(() => _cameras))
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure(() => new App(() => _cameras, visit => _windowImages.ForEach(visit)))
         .UseSkia()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 
@@ -78,8 +80,21 @@ public class AppTests
     {
         PlugIn();
         Click(Find(Menu.Items, "Detect"));
-        Assert.Contains(Texts(Window()), t => t.StartsWith("No webcam found"));
+        Assert.Contains(Texts(Window()), t => t.StartsWith("We couldn't find a webcam"));
         Window().Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true, "1 QR code found")]
+    [InlineData(false, "We couldn't use your webcam")]
+    public async Task Detect_reads_open_windows_when_the_webcam_is_busy(bool shown, string expected)
+    {
+        PlugIn(new FakeCamera("busy") { IsBusy = true });
+        _windowImages = shown ? [SKBitmap.Decode(TestImage.Jpeg(Link))] : [];
+        Click(Find(Menu.Items, "Detect"));
+        var window = Window();
+        await Until(() => Texts(window).Any(t => t.StartsWith(expected)));
+        window.Close();
     }
 
     [AvaloniaFact]
@@ -88,7 +103,7 @@ public class AppTests
         var quit = false;
         using var lifetime = new ClassicDesktopStyleApplicationLifetime();
         lifetime.Exit += (_, _) => quit = true;
-        new App(() => []) { ApplicationLifetime = lifetime }.Quit();
+        new App(() => [], _ => { }) { ApplicationLifetime = lifetime }.Quit();
         Assert.True(quit);
     }
 
@@ -126,13 +141,23 @@ public class AppTests
         });
         window.Show();
         await window.ScanAsync();
-        Assert.True(Has(window, "No QR codes found"));
+        Assert.Contains(Texts(window), t => t.StartsWith("No QR code found"));
 
         All<Button>(window).Single(b => b.Content is "Retry").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(2, scans.Count);
 
         window.Close();
         Assert.All(scans, ct => Assert.True(ct.IsCancellationRequested));
+    }
+
+    [AvaloniaFact]
+    public async Task Technical_errors_are_not_shown()
+    {
+        var window = new ResultWindow(_ => throw new IOException("0x80070005"));
+        window.Show();
+        await window.ScanAsync();
+        Assert.True(Has(window, "Sorry, something went wrong. Please press Retry."));
+        window.Close();
     }
 
     private static ResultWindow Window() => Assert.Single(_windows);

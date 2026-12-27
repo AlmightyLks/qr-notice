@@ -9,8 +9,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64, pack: tar -czf, ext: tar.gz }
-          - { os: windows-latest, rid: win-x64, pack: 7z a, ext: zip }
+          - { os: ubuntu-latest, rid: linux-x64, publish: ./publish-linux.sh, pack: tar -czf, ext: tar.gz }
+          - { os: windows-latest, rid: win-x64, publish: dotnet publish src/QrNotice -c Release -r win-x64 -o artifacts/win-x64, pack: 7z a, ext: zip }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -21,12 +21,14 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - run: dotnet test
-      - run: dotnet publish src/QrNotice -c Release -r ${{ matrix.rid }} -p:Version=${GITHUB_REF_NAME#v} -o artifacts
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build upx-ucl
+      - run: ${{ matrix.publish }} -p:Version=${GITHUB_REF_NAME#v}
       - name: Pack without debug symbols
-        working-directory: artifacts
+        working-directory: artifacts/${{ matrix.rid }}
         run: |
           rm -f *.dbg *.pdb
-          ${{ matrix.pack }} ../qr-notice-${{ matrix.rid }}.${{ matrix.ext }} *
+          ${{ matrix.pack }} ../../qr-notice-${{ matrix.rid }}.${{ matrix.ext }} *
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.rid }}

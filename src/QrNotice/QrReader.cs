@@ -16,8 +16,11 @@ internal static class QrReader
         if (codec is null) return null;
 
         using var bitmap = SKBitmap.Decode(codec, codec.Info.WithColorType(SKColorType.Bgra8888));
-        if (bitmap is null) return null;
+        return bitmap is null ? null : Read(bitmap);
+    }
 
+    public static QrCode[] Read(SKBitmap bitmap)
+    {
         using var reader = new BarcodeReader { Formats = BarcodeFormat.QRCode };
         return Array.ConvertAll(
             reader.Read(bitmap.GetPixelSpan(), bitmap.Width, bitmap.Height, ImageFormat.BGRA, bitmap.RowBytes),

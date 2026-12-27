@@ -4,10 +4,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
 using FlashCap;
+using SkiaSharp;
 
 namespace QrNotice;
 
-internal sealed class App(Func<CaptureDeviceDescriptor[]> findCameras) : Application
+internal sealed class App(Func<CaptureDeviceDescriptor[]> findCameras, Action<Action<SKBitmap>> forEachWindow) : Application
 {
     private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(2);
 
@@ -54,8 +55,25 @@ internal sealed class App(Func<CaptureDeviceDescriptor[]> findCameras) : Applica
     }
 
     private Task<Scan> ScanAsync(CancellationToken ct) => _camera is { } camera
-        ? Task.Run(() => Webcam.ScanAsync(camera, ScanTimeout, ct), ct)
-        : throw new InvalidOperationException("No webcam found. Plug one in, then choose Webcam → Refresh.");
+        ? Task.Run(() => ScanAsync(camera, ct), ct)
+        : throw new ScanException(
+            "We couldn't find a webcam. Plug one in, then right-click the tray icon and choose Webcam → Refresh.");
+
+    private async Task<Scan> ScanAsync(CaptureDeviceDescriptor camera, CancellationToken ct)
+    {
+        try
+        {
+            return await Webcam.ScanAsync(camera, ScanTimeout, ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Usually another app holds the webcam, so look for the picture in that app's window.
+            return await WindowScanner.ScanAsync(forEachWindow, ScanTimeout, ct) ?? throw new ScanException(
+                "We couldn't use your webcam. Another app, like Discord, is probably using it right now.\n\n" +
+                "Make your camera picture bigger in that app so the QR code is easy to see, or turn the camera off there. " +
+                "Then press Retry.", e);
+        }
+    }
 
     private void RefreshCameras()
     {

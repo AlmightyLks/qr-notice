@@ -8,6 +8,9 @@ using Avalonia.Media.Imaging;
 
 namespace QrNotice;
 
+/// <summary>A failed scan, with a message written for the user.</summary>
+internal sealed class ScanException(string message, Exception? cause = null) : Exception(message, cause);
+
 internal sealed class ResultWindow : Window
 {
     private readonly Func<CancellationToken, Task<Scan>> _scan;
@@ -45,7 +48,7 @@ internal sealed class ResultWindow : Window
         }
         catch (Exception e)
         {
-            _status.Text = e.Message;
+            _status.Text = e is ScanException ? e.Message : "Sorry, something went wrong. Please press Retry.";
         }
         _retry.IsEnabled = true;
     }
@@ -74,7 +77,7 @@ internal sealed class ResultWindow : Window
         _picture.Child = canvas;
         _status.Text = scan.Codes.Length switch
         {
-            0 => "No QR codes found",
+            0 => "No QR code found.\n\nHold it a bit closer to the camera and keep it still, then press Retry.",
             1 => "1 QR code found",
             var n => $"{n} QR codes found",
         };

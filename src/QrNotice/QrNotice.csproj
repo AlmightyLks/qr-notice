@@ -6,6 +6,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
@@ -15,10 +20,18 @@
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- Left out to save space: Windows uses software rendering, which is plenty for one still picture. -->
+    <PackageReference Include="Avalonia.Angle.Windows.Natives" Version="2.1.27548.20260419" ExcludeAssets="all" />
     <PackageReference Include="FlashCap" Version="1.14.0" />
     <PackageReference Include="ZXingCpp" Version="0.5.6" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="QrNotice.Tests" />
+  </ItemGroup>
+  <!-- Set by publish-linux.sh -->
+  <ItemGroup Condition="'$(StaticZXing)' != ''">
+    <DirectPInvoke Include="ZXing" />
+    <NativeLibrary Include="$(StaticZXing)" />
+    <LinkerArg Include="-lstdc++" />
   </ItemGroup>
 </Project>
