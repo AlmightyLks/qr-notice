@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the smallest possible Linux app into artifacts/linux-x64.
-# Needs: .NET SDK, clang, cmake, ninja, git, strip, upx. Extra arguments go to "dotnet publish".
+# Needs: .NET SDK, clang, cmake, ninja, git, strip, upx 5.2 or newer
+# (4.2.4 breaks libSkiaSharp.so). Extra arguments go to "dotnet publish".
 set -euo pipefail
 cd "$(dirname "$0")"
 zxing=$PWD/artifacts/zxing out=$PWD/artifacts/linux-x64
