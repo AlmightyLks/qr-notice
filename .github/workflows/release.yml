@@ -1,0 +1,46 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64, pack: tar -czf, ext: tar.gz }
+          - { os: windows-latest, rid: win-x64, pack: 7z a, ext: zip }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet test
+      - run: dotnet publish src/QrNotice -c Release -r ${{ matrix.rid }} -p:Version=${GITHUB_REF_NAME#v} -o artifacts
+      - name: Pack without debug symbols
+        working-directory: artifacts
+        run: |
+          rm -f *.dbg *.pdb
+          ${{ matrix.pack }} ../qr-notice-${{ matrix.rid }}.${{ matrix.ext }} *
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: qr-notice-*.${{ matrix.ext }}
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" qr-notice-* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
