@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/QrNotice/QrNotice.csproj" />
+  <Project Path="tests/QrNotice.Tests/QrNotice.Tests.csproj" />
+</Solution>
