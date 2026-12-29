@@ -28,10 +28,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="QrNotice.Tests" />
   </ItemGroup>
-  <!-- Set by publish-linux.sh -->
-  <ItemGroup Condition="'$(StaticZXing)' != ''">
-    <DirectPInvoke Include="ZXing" />
-    <NativeLibrary Include="$(StaticZXing)" />
-    <LinkerArg Include="-lstdc++" />
-  </ItemGroup>
 </Project>

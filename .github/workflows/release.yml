@@ -9,7 +9,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64, publish: ./publish-linux.sh, pack: tar -czf, ext: tar.gz }
+          - { os: ubuntu-latest, rid: linux-x64, publish: dotnet publish src/QrNotice -c Release -r linux-x64 -o artifacts/linux-x64, pack: tar -czf, ext: tar.gz }
           - { os: windows-latest, rid: win-x64, publish: dotnet publish src/QrNotice -c Release -r win-x64 -o artifacts/win-x64, pack: 7z a, ext: zip }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -22,12 +22,7 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet test
       - if: runner.os == 'Linux'
-        # Ubuntu's UPX 4.2.4 breaks libSkiaSharp.so, so use the official 5.3.1.
-        run: |
-          sudo apt-get update && sudo apt-get install -y ninja-build xvfb
-          curl -fsSLo upx.tar.xz https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-amd64_linux.tar.xz
-          echo "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad  upx.tar.xz" | sha256sum -c
-          sudo tar -xJf upx.tar.xz -C /usr/local/bin --strip-components=1 upx-5.3.1-amd64_linux/upx
+        run: sudo apt-get update && sudo apt-get install -y xvfb
       - run: ${{ matrix.publish }} -p:Version=${GITHUB_REF_NAME#v}
       - name: Check that the app starts and keeps running
         if: runner.os == 'Linux'
@@ -38,7 +33,7 @@ jobs:
       - name: Pack without debug symbols
         working-directory: artifacts/${{ matrix.rid }}
         run: |
-          rm -f *.dbg *.pdb
+          rm -f *.dbg *.pdb libHarfBuzzSharp.so # Linux loads HarfBuzz from the system
           ${{ matrix.pack }} ../../qr-notice-${{ matrix.rid }}.${{ matrix.ext }} *
       - uses: actions/upload-artifact@v7
         with:
