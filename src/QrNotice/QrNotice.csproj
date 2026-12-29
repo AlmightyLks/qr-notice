@@ -23,7 +23,7 @@
     <!-- Left out to save space: Windows uses software rendering, which is plenty for one still picture. -->
     <PackageReference Include="Avalonia.Angle.Windows.Natives" Version="2.1.27548.20260419" ExcludeAssets="all" />
     <PackageReference Include="FlashCap" Version="1.14.0" />
-    <PackageReference Include="ZXingCpp" Version="0.5.6" />
+    <PackageReference Include="ZXingCpp" Version="0.5.7" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="QrNotice.Tests" />

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 zxing=$PWD/artifacts/zxing out=$PWD/artifacts/linux-x64
-commit=16f1d281f280700abb73ea14b16f6af197a98a09 # v3.2.2, the version ZXingCpp 0.5.6 wraps
+commit=ec4fed3acc534e1c53b83f2c172dfc5d2b07fb82 # v3.2.3, the version ZXingCpp 0.5.7 wraps
 
 # ZXing with only the QR reader, linked into the app instead of shipped next to it.
 if [ ! -f "$zxing/build/core/libZXing.a" ]; then

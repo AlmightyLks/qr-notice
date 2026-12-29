@@ -22,12 +22,12 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet test
       - if: runner.os == 'Linux'
-        # Ubuntu's UPX 4.2.4 breaks libSkiaSharp.so, so use the official 5.2.0.
+        # Ubuntu's UPX 4.2.4 breaks libSkiaSharp.so, so use the official 5.3.1.
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build xvfb
-          curl -fsSLo upx.tar.xz https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-amd64_linux.tar.xz
-          echo "3db5d3294707439db97866feab8d75d800f028f48481a40547411824da4288a1  upx.tar.xz" | sha256sum -c
-          sudo tar -xJf upx.tar.xz -C /usr/local/bin --strip-components=1 upx-5.2.0-amd64_linux/upx
+          curl -fsSLo upx.tar.xz https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-amd64_linux.tar.xz
+          echo "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad  upx.tar.xz" | sha256sum -c
+          sudo tar -xJf upx.tar.xz -C /usr/local/bin --strip-components=1 upx-5.3.1-amd64_linux/upx
       - run: ${{ matrix.publish }} -p:Version=${GITHUB_REF_NAME#v}
       - name: Check that the app starts and keeps running
         if: runner.os == 'Linux'
